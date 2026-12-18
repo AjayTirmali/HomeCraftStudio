@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@media print {
+  header,
+  aside,
+  footer {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
