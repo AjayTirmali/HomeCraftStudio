@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import crypto from "crypto";
-import { db } from "@/db";
-import { customAssets } from "@/db/schema";
-import { listCustomAssets } from "@/lib/database/projectService";
+import {
+  createCustomAsset,
+  listCustomAssets,
+} from "@/lib/database/projectService";
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
@@ -58,19 +58,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const [created] = await db
-      .insert(customAssets)
-      .values({
-        id: `asset-${crypto.randomUUID().slice(0, 8)}`,
-        projectId: parsed.data.projectId ?? null,
-        name: parsed.data.name,
-        category: parsed.data.category,
-        format: parsed.data.format,
-        fileSizeBytes: parsed.data.fileSizeBytes,
-        dimensions: parsed.data.dimensions,
-        metadata: parsed.data.metadata,
-      })
-      .returning();
+    const created = await createCustomAsset({
+      projectId: parsed.data.projectId ?? null,
+      name: parsed.data.name,
+      category: parsed.data.category,
+      format: parsed.data.format,
+      fileSizeBytes: parsed.data.fileSizeBytes,
+      dimensions: parsed.data.dimensions,
+      metadata: parsed.data.metadata,
+    });
 
     return NextResponse.json({ asset: created }, { status: 201 });
   } catch (err) {
