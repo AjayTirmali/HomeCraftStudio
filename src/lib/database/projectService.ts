@@ -136,6 +136,9 @@ function memoryListAllProjects() {
 }
 
 function memoryGetProjectById(id: string) {
+  // Seed on cold serverless instances so direct links (e.g. /editor/<id>)
+  // work even when this instance has not served a list request yet.
+  memoryEnsureSeed();
   return memoryStore.projects.get(id) ?? null;
 }
 
